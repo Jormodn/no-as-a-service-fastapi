@@ -3,10 +3,23 @@ from fastapi.responses import JSONResponse
 import json
 import random
 import pathlib
+import os
 
 app = FastAPI(title="Reasons API")
 
-DATA_FILE = pathlib.Path(__file__).parent / "reasons.json"
+def find_reasons_file():
+    """Find reasons.json in multiple locations."""
+    candidates = [
+        pathlib.Path(__file__).parent / "reasons.json",
+        pathlib.Path.cwd() / "reasons.json",
+        pathlib.Path("/app/reasons.json"),
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    return pathlib.Path(__file__).parent / "reasons.json"
+
+DATA_FILE = find_reasons_file()
 
 def load_reasons():
     try:
@@ -14,9 +27,9 @@ def load_reasons():
             data = json.load(f)
             if isinstance(data, list) and data:
                 return data
-    except Exception:
-        pass
-    return ["No reasons available"]
+    except Exception as e:
+        print(f"Fehler beim Laden von {DATA_FILE}: {e}")
+    return ["Gründe nicht verfügbar"]
 
 reasons = load_reasons()
 
